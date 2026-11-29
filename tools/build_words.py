@@ -499,7 +499,7 @@ def main():
         fixes = json.load(open(fix_path, encoding="utf-8"))
         for w in words:
             f = fixes.get(w["w"])
-            if f and w["core"]:
+            if f:  # 短句修复对 core/非 core 词一律生效
                 w["ex"] = {"en": f["ex"], "src": f["src"], "textId": f["textId"], "unit": f["unit"]}
                 w["exZhOverride"] = f["exZh"]
                 if f.get("note"):

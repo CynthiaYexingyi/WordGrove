@@ -117,6 +117,13 @@
       this._listeners.forEach(function (fn) { try { fn(self.state); } catch (e) {} });
     },
 
+    // 关键状态变更立即落盘，避免 120ms 延迟内刷新/关闭导致丢失（简单词标记等）
+    saveNow: function () {
+      clearTimeout(this._saveTimer);
+      try { localStorage.setItem(KEY, JSON.stringify(this.state)); }
+      catch (e) { CILIN.ui.toast("进度暂存失败", "可能是浏览器存储空间不足"); }
+    },
+
     onChange: function (fn) { this._listeners.push(fn); },
 
     today: function () { return CILIN.ui.todayKey(); },
@@ -208,7 +215,7 @@
       s.last = today;
       s.due = CILIN.ui.addDays(today, 3650);
       this.removeFromToday(key);
-      this.save();
+      this.saveNow();
       return true;
     },
     unmarkSimple: function (word) {
@@ -217,7 +224,7 @@
       delete s.easy;
       s.box = 2;
       s.due = this.today();
-      this.save();
+      this.saveNow();
       return true;
     },
     simpleList: function () {

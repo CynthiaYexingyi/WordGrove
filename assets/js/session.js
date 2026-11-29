@@ -46,7 +46,7 @@
 
     function cardHTML(w) {
       const st = store().stateOf(w.w);
-      const statePill = st && st.simple ? `<span class="pill gold">已略过</span>` : st && st.seen ? `<span class="pill moss">复习</span>` : `<span class="pill gold">新词</span>`;
+      const statePill = store().isSimple(w.w) ? `<span class="pill gold">已略过</span>` : st && st.seen ? `<span class="pill moss">复习</span>` : `<span class="pill gold">新词</span>`;
       const syn = (w.syn && w.syn.length) ? `<div class="fc-syn"><span class="fc-syn-label">同义</span>${w.syn.map(function (x) { return `<span>${ui.esc(x)}</span>`; }).join("")}</div>` : "";
       const ex = w.ex ? `<div class="ex">
           <div class="ex-en">${ui.esc(w.ex.en)} ${ui.audioBtn(w.ex.en, { cls: "ex-audio" })}</div>
