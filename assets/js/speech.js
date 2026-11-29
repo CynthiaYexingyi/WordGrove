@@ -4,6 +4,7 @@
   const synth = window.speechSynthesis || null;
   let voices = [];
   let current = null;
+  let seq = 0; // 朗读序号：防止连点时旧的延迟 speak 覆盖新的
 
   const PREFER = [
     "Microsoft Aria", "Microsoft Jenny", "Microsoft Emma", "Microsoft Libby",
@@ -47,6 +48,7 @@
       return voices[0] || null;
     },
     stop: function () {
+      seq++;
       if (!synth) return;
       try { synth.cancel(); } catch (e) {}
       current = null;
@@ -54,22 +56,34 @@
     speak: function (text, opts) {
       opts = opts || {};
       if (!synth || !text) return;
+      const my = ++seq;
+      // Chrome/Edge: cancel 是异步的，紧接着 speak 常被吞掉；停一拍再朗读
       try { synth.cancel(); } catch (e) {}
-      const u = new SpeechSynthesisUtterance(String(text));
-      const v = this.preferred();
-      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
-      const base = CILIN.store ? CILIN.store.state.settings.rate : 0.9;
-      u.rate = opts.rate || base || 0.9;
-      u.pitch = opts.pitch || 1;
-      u.volume = 1;
-      u.onstart = function () { if (opts.onstart) opts.onstart(); };
-      u.onend = function () { current = null; if (opts.onend) opts.onend(); };
-      u.onerror = function (e) {
-        current = null;
-        if (opts.onerror) opts.onerror(e);
-      };
-      current = u;
-      synth.speak(u);
+      setTimeout(function () {
+        if (my !== seq) return; // 期间又点了别的，放弃这次
+        // Chrome 闲置后 speechSynthesis 会卡在 paused，先唤醒
+        try { if (synth.paused) synth.resume(); } catch (e) {}
+        const u = new SpeechSynthesisUtterance(String(text));
+        const v = Speech.preferred();
+        if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "en-US"; }
+        const base = CILIN.store ? CILIN.store.state.settings.rate : 0.9;
+        u.rate = opts.rate || base || 0.9;
+        u.pitch = opts.pitch || 1;
+        u.volume = 1;
+        u.onstart = function () { if (opts.onstart) opts.onstart(); };
+        u.onend = function () { if (my === seq) current = null; if (opts.onend) opts.onend(); };
+        u.onerror = function (e) {
+          if (my === seq) current = null;
+          if (opts.onerror) opts.onerror(e);
+        };
+        current = u;
+        try { synth.speak(u); } catch (e) { if (opts.onerror) opts.onerror(e); }
+        // 看门狗：若 1.2s 内没开始（被浏览器挂起），唤醒一次
+        setTimeout(function () {
+          if (my !== seq || !current) return;
+          try { if (synth.paused) synth.resume(); } catch (e) {}
+        }, 1200);
+      }, 60);
     },
     word: function (w, opts) {
       opts = opts || {};

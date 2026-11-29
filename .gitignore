@@ -15,3 +15,8 @@ __pycache__/
 # 临时截图（WPS 同步残留）
 _shot_*.png
 __verify_*.html
+
+# 无头浏览器验收残留
+__p*/
+__vprof_*/
+_bk_*/
