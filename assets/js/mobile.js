@@ -577,8 +577,14 @@
     save();
   }
   function currentWord() {
-    var q = queue();
-    return q.words.length ? IDX[q.words[0].toLowerCase()] || null : null;
+    var q = queue(), i, w;
+    // 存档里残留的旧队列也可能含已标记「太简单」的词，取词时再挡一层
+    for (i = 0; i < q.words.length; i++) {
+      if (isSimple(q.words[i])) continue;
+      w = IDX[q.words[i].toLowerCase()];
+      if (w) return w;
+    }
+    return null;
   }
   function renderToday() {
     var q = queue(), done = (q.total || 0) - q.words.length;

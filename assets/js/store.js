@@ -285,9 +285,11 @@
 
     /* ---------- 今日加练（阅读/词卡 → 今日闭环） ---------- */
     queueWords: function () {
-      const q = this.state.todayQueue;
+      const q = this.state.todayQueue, self = this;
       if (!q || q.date !== this.today()) return [];
-      return (q.words || []).map(function (w) { return CILIN.wordMap[w]; }).filter(Boolean);
+      // 即使存档里留着旧队列（导入 / 跨天残留），已标记「太简单 · 一遍过」的词也不再进今日
+      return (q.words || []).map(function (w) { return CILIN.wordMap[w]; })
+        .filter(function (w) { return w && !self.isSimple(w.w); });
     },
     addToToday: function (w) {
       const key = w.w || w;
