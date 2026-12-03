@@ -770,6 +770,8 @@
   function addToToday() {
     if (!sheetWord) return;
     var q = queue(), key = sheetWord.w;
+    // 「太简单 · 一遍过」是硬红线：已略过的词绝不因手动加入今日而复活
+    if (isSimple(key)) { toast("该词已标为太简单，若要复习请到「我的」里恢复"); return; }
     if (q.words.indexOf(key) >= 0) { toast("已经在今日里了"); return; }
     q.words.push(key);
     q.total = (q.total || 0) + 1;

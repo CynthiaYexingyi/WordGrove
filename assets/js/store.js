@@ -294,7 +294,9 @@
     addToToday: function (w) {
       const key = w.w || w;
       if (!CILIN.wordMap[key]) return false;
-      if (this.state.words[key] && this.state.words[key].easy) this.unmarkSimple(w);
+      // 「太简单 · 一遍过」是硬红线：已略过的词绝不因手动加入今日而复活。
+      // 想重新复习请走显式「恢复复习」入口，不在这里隐式清 easy。
+      if (this.isSimple(key)) { CILIN.ui.toast("该词已标为太简单 · 一遍过，若要复习请到「我的」里恢复"); return false; }
       const today = this.today();
       if (!this.state.todayQueue || this.state.todayQueue.date !== today) {
         this.state.todayQueue = { date: today, words: [] };
