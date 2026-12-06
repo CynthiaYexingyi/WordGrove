@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    词林 WORD GROVE · 视觉系统
    墨绿夜林 / 米纸晨光；宋体为骨，金色为灯。
    ============================================================ */
@@ -821,3 +821,12 @@ p { margin: 0; }
 .sense-ex-sec .se-def .pos { color: var(--gold-dim); font-size: 11.5px; margin-right: 5px; }
 .sense-ex-sec .ws-en { font-size: 15px; }
 .sense-ex-sec .audio-btn { vertical-align: middle; margin-left: 4px; }
+
+/* 训练答题：选项吸底、文章可滚动；提交后可回看作答 */
+.answer-dock {
+  position: sticky; bottom: 0; z-index: 3;
+  background: var(--panel); border-top: 1px solid var(--line-soft);
+  padding: 10px 0 2px; margin-top: 6px;
+}
+.answer-dock #fb { max-height: 26vh; overflow-y: auto; }
+.answer-dock .opt-bank { margin-top: 8px; }

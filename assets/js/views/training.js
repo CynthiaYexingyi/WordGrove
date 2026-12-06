@@ -1,4 +1,4 @@
-﻿/* 词林 · 训练 */
+/* 词林 · 训练 */
 (function () {
   const CILIN = (window.CILIN = window.CILIN || {});
   const ui = CILIN.ui;
@@ -36,12 +36,23 @@
         <div class="small muted" style="margin-top:6px">${opts.wrong.map(function (x) { return ui.esc(x); }).join(" · ")}</div>
       </div>` : ""}
       ${opts.note ? `<p class="small muted mt16">${ui.esc(opts.note)}</p>` : ""}
-      <div class="mt24"><button class="btn btn-primary" data-back>回到训练</button></div>
+      <div class="mt24" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" data-back>回到训练</button>
+        ${opts.reviewHtml ? `<button class="btn btn-line" data-review>回看作答</button>` : ""}
+      </div>
     </div></div>`;
     ov.querySelector("[data-back]").onclick = function () {
       ui.closeSheet();
       CILIN.refreshChrome();
       CILIN.reRender();
+    };
+    const rev = ov.querySelector("[data-review]");
+    if (rev) rev.onclick = function () {
+      ov.innerHTML = opts.reviewHtml;
+      const b = ov.querySelector("[data-submit]");
+      if (b) { b.disabled = true; b.textContent = "已完成"; }
+      const c = ov.querySelector("[data-close]");
+      if (c) c.onclick = function () { ui.closeSheet(); CILIN.refreshChrome(); CILIN.reRender(); };
     };
   }
 
@@ -53,7 +64,11 @@
     btn.textContent = "确认完成";
     btn.classList.remove("btn-primary");
     btn.classList.add("btn-line");
-    btn.onclick = function () { this.disabled = true; scoreSheet(opts); };
+    btn.onclick = function () {
+      this.disabled = true;
+      /* 先存作答页快照，结算后可「回看作答」 */
+      scoreSheet(Object.assign({}, opts, { reviewHtml: ov.innerHTML }));
+    };
   }
 
   function optionsText(list) {
@@ -179,13 +194,15 @@
         ${set.source && set.source.label ? `<span class="pill">${ui.esc(set.source.label)}</span>` : ""}</div>
       <div class="cloze-text">${text.replace(/\n\n/g, "<br><br>")}</div>
       <div class="divider"></div>
-      <div class="small muted" style="margin-bottom:8px">先点一个空，再从词库里挑一个词。</div>
-      <div class="opt-bank">${keys.map(function (k) {
-        return `<button data-opt="${k}"><b>${ui.esc(k)}</b> ${ui.esc(set.options[k])}</button>`;
-      }).join("")}</div>
-      <div id="fb"></div>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
-        <button class="btn btn-primary" data-submit disabled>提交答案</button>
+      <div class="answer-dock">
+        <div class="small muted" style="margin-bottom:8px">先点一个空，再从词库里挑一个词。</div>
+        <div class="opt-bank">${keys.map(function (k) {
+          return `<button data-opt="${k}"><b>${ui.esc(k)}</b> ${ui.esc(set.options[k])}</button>`;
+        }).join("")}</div>
+        <div id="fb"></div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+          <button class="btn btn-primary" data-submit disabled>提交答案</button>
+        </div>
       </div>
     </div>`;
     const ov = sessionShell("选词填空 · " + (set.title || ""), body, { count: blankCount.length + " 空" });
