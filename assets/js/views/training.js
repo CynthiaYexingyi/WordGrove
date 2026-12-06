@@ -860,6 +860,8 @@
     else if (kind === "translation_u14a") startTranslation(set);
     else if (kind === "paraphrase_u14a") startParaphrase(set);
     else if (kind === "textbook") startTextbook(set);
+    else if (kind === "translation_u17" || kind === "translation_hard") startTranslation(set);
+    else if (kind === "paragraph_drill") startParaphrase(set);
   }
 
   /* 方法指导已独立为 views/method.js，训练页仅保留跳转入口 */
