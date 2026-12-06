@@ -45,6 +45,17 @@
     };
   }
 
+  /* 提交后先留在原页看答案，点「确认完成」才弹结算 */
+  function confirmScore(ov, opts) {
+    const btn = ov.querySelector("[data-submit]");
+    if (!btn) { scoreSheet(opts); return; }
+    btn.disabled = false;
+    btn.textContent = "确认完成";
+    btn.classList.remove("btn-primary");
+    btn.classList.add("btn-line");
+    btn.onclick = function () { this.disabled = true; scoreSheet(opts); };
+  }
+
   function optionsText(list) {
     return (list || []).map(function (t) { return String(t).replace(/^[A-D][.、]\s*/, ""); });
   }
@@ -147,9 +158,7 @@
           <div style="margin-top:6px;color:var(--muted)">${ui.esc(it.explain || "")}</div></div>`;
       });
       store().recordSession("reading", correct, items.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: items.length, xp: correct * 2, kindLabel: "仔细阅读", wrong: wrong });
-      }, 400);
+      confirmScore(ov, { correct: correct, total: items.length, xp: correct * 2, kindLabel: "仔细阅读", wrong: wrong });
     };
   }
 
@@ -230,9 +239,7 @@
       for (let i = 0; i < correct; i++) store().recordAnswer(true, { xp: 1 });
       for (let i = 0; i < blankCount.length - correct; i++) store().recordAnswer(false);
       store().recordSession("cloze", correct, blankCount.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: blankCount.length, xp: correct, kindLabel: "选词填空", wrong: wrong });
-      }, 500);
+      confirmScore(ov, { correct: correct, total: blankCount.length, xp: correct, kindLabel: "选词填空", wrong: wrong });
     };
   }
 
@@ -280,9 +287,7 @@
       for (let i = 0; i < correct; i++) store().recordAnswer(true, { xp: 1 });
       for (let i = 0; i < items.length - correct; i++) store().recordAnswer(false);
       store().recordSession("matching", correct, items.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: items.length, xp: correct, kindLabel: "长篇匹配", wrong: wrong });
-      }, 500);
+      confirmScore(ov, { correct: correct, total: items.length, xp: correct, kindLabel: "长篇匹配", wrong: wrong });
     };
   }
 
@@ -530,9 +535,7 @@
       ov.querySelector("#transcript").style.display = "block";
       store().flag("listened");
       store().recordSession("listening", correct, questions.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: questions.length, xp: correct * 2, kindLabel: "听力", note: "可以把原文再听一遍，注意连读与重音。" });
-      }, 600);
+      confirmScore(ov, { correct: correct, total: questions.length, xp: correct * 2, kindLabel: "听力", note: "可以把原文再听一遍，注意连读与重音。" });
     };
     setTimeout(function () {
       if (CILIN.speech.available) ui.toast("准备好了就播放", "系统语音合成，可反复听");
@@ -585,9 +588,7 @@
         if (slot) slot.innerHTML = `<div class="q-feedback ${ok ? "ok" : "no"}"><b>${ok ? "对" : "应为 " + it.options[it.answer]}</b><div style="margin-top:4px;color:var(--muted)">${ui.esc(it.explain || "")}</div></div>`;
       });
       store().recordSession("cloze3", correct, pool.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: pool.length, xp: correct * 2, kindLabel: "三选一填空", wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
-      }, 600);
+      confirmScore(ov, { correct: correct, total: pool.length, xp: correct * 2, kindLabel: "三选一填空", wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
     };
   }
 
@@ -646,9 +647,7 @@
         if (slot) slot.innerHTML = `<div class="q-feedback ${ok ? "ok" : "no"}"><b>${ok ? "对" : "应为 " + (cfg.tf ? String(it.answer).toUpperCase() : it.options[it.answer])}</b></div>`;
       });
       store().recordSession(kind, correct, pool.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: pool.length, xp: correct * 2, kindLabel: cfg.title.split(" · ")[0], wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
-      }, 600);
+      confirmScore(ov, { correct: correct, total: pool.length, xp: correct * 2, kindLabel: cfg.title.split(" · ")[0], wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
     };
   }
   function startSynonym() { startChoiceBank("synonym_u14"); }
@@ -686,9 +685,7 @@
         if (slot) slot.innerHTML = `<div class="q-feedback ${ok ? "ok" : "no"}"><b>${ok ? "对" : "答案：" + ui.esc(it.answer)}</b></div>`;
       });
       store().recordSession("review_cloze", correct, pool.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: pool.length, xp: correct * 2, kindLabel: "复习填空", wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
-      }, 600);
+      confirmScore(ov, { correct: correct, total: pool.length, xp: correct * 2, kindLabel: "复习填空", wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
     };
   }
 
@@ -731,9 +728,7 @@
         store().recordAnswer(ok, { xp: 1 });
       });
       store().recordSession("match15", correct, items.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: items.length, xp: correct, kindLabel: "15 词匹配", wrong: wrong.map(function (n) { return "第 " + n + " 句"; }) });
-      }, 600);
+      confirmScore(ov, { correct: correct, total: items.length, xp: correct, kindLabel: "15 词匹配", wrong: wrong.map(function (n) { return "第 " + n + " 句"; }) });
     };
   }
 
@@ -787,9 +782,7 @@
         if (slot) slot.innerHTML = `<div class="q-feedback ${ok ? "ok" : "no"}"><b>${ok ? "对" : "答案 " + ui.esc(it.answer)}</b><div style="margin-top:4px;color:var(--muted)">${ui.esc(it.explain || "")}</div></div>`;
       });
       store().recordSession("textbook", correct, items.length);
-      setTimeout(function () {
-        scoreSheet({ correct: correct, total: items.length, xp: correct * 2, kindLabel: "课本原题", wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
-      }, 600);
+      confirmScore(ov, { correct: correct, total: items.length, xp: correct * 2, kindLabel: "课本原题", wrong: wrong.map(function (n) { return "第 " + n + " 题"; }) });
     };
   }
 
