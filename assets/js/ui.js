@@ -1,4 +1,4 @@
-﻿/* 词林 · 基础 UI 工具 */
+/* 词林 · 基础 UI 工具 */
 (function () {
   const CILIN = (window.CILIN = window.CILIN || {});
   const icons = {
@@ -356,6 +356,7 @@
     const items = list.slice(0, 2).map(function (n) {
       return `<div class="sn-item">
         ${n.loc ? `<div class="sn-loc">${ui.esc(n.loc)}</div>` : ""}
+        ${n.en ? `<div class="sn-en">${ui.esc(n.en)}</div>` : ""}
         ${n.zh ? `<div class="ws-zh">${ui.esc(n.zh)}</div>` : ""}
         ${n.note ? `<div class="ws-note">${ui.esc(n.note)}</div>` : ""}
       </div>`;

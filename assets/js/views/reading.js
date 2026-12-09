@@ -1,4 +1,4 @@
-﻿/* 词林 · 文章阅读（点词查义） */
+/* 词林 · 文章阅读（点词查义） */
 (function () {
   const CILIN = (window.CILIN = window.CILIN || {});
   const ui = CILIN.ui;
@@ -50,21 +50,32 @@
     if (sentences && sentences.length) {
       const pn = norm(paragraph);
       const rn = norm(raw);
-      // 先在段落里定位各完整句的字符区间，选覆盖 pos 的那句
-      let cursor = 0, best = null, bestStart = -1;
+      // 先在段落里定位各完整句的字符区间，选覆盖 pos 的那句。
+      // pos 是点击词在原段落里的字符偏移，最直接可靠；词形（made/held/grew 等
+      // 屈折形式）不必与词头 raw 一致，故优先用 pos 定位，不再强制词形匹配。
+      let cursor = 0, best = null, bestStart = -1, byPos = null;
+      const spans = [];
       for (let i = 0; i < sentences.length; i++) {
         const sn = norm(sentences[i]);
         if (!sn || sn.length < 8) continue;
         const at = pn.indexOf(sn, cursor);
         if (at < 0) continue;
         cursor = at + sn.length;
-        // 词必须在这句里（归一化后），否则跳过
-        if (rn && sn.indexOf(rn) < 0) continue;
-        if (typeof pos === "number" && pos >= at && pos <= at + sn.length + 4) {
-          return sentences[i];
-        }
-        if (bestStart < 0) { best = sentences[i]; bestStart = at; }
+        spans.push({ i: i, at: at, len: sentences[i].length });
+        if (rn && sn.indexOf(rn) >= 0 && bestStart < 0) { best = sentences[i]; bestStart = at; }
       }
+      if (typeof pos === "number" && isFinite(pos)) {
+        // 归一化后字符位置会变，按原始段落里的句子区间定位
+        let c2 = 0;
+        for (let k = 0; k < spans.length; k++) {
+          const s = sentences[spans[k].i];
+          const at2 = paragraph.indexOf(s, c2);
+          if (at2 < 0) continue;
+          c2 = at2 + s.length;
+          if (pos >= at2 && pos <= at2 + s.length + 2) { byPos = s; break; }
+        }
+      }
+      if (byPos) return byPos;
       if (best) return best;
     }
     const parts = paragraph.match(/[^.!?]+[.!?]*/g) || [paragraph];

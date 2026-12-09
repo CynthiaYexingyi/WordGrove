@@ -75,26 +75,31 @@ def to_bank(word, bank):
 
 
 def target_words(note, bank, en):
-    """目标词：优先取 'X →' / 'X =' 左侧；不足则补英文原句里出现的词库词。"""
-    out = []
-    # 左侧目标（箭头或等号左边，取紧邻的最近词/短语）
-    for seg in re.split(r"[；;。]", note):
-        m = re.search(r"([A-Za-z][A-Za-z\-' ]{1,40}?)\s*(?:→|=>|=|→)", seg)
+    """目标词 = 英文原句里真实出现的词库词。
+
+    旧版从中文讲解的 'X →' 左侧抽词，那些词往往只是语法点（noted for / through
+    pretence），未必出现在英文原句里，导致讲解被挂到「例句是另一句」的词卡上，
+    出现「讲解与例句对不上」。现在只从原句 en 里取词，保证讲解与所在句同源。
+    讲解 note 里点名的词只在原句里确实出现时才优先排前。
+    """
+    raw = re.findall(r"[A-Za-z][A-Za-z\-']*", en)
+    in_sentence = []
+    for w in raw:
+        b = to_bank(w, bank)
+        if b and b not in in_sentence:
+            in_sentence.append(b)
+    if not in_sentence:
+        return []
+    # 讲解点名的词在原句里出现 → 优先展示
+    named = []
+    for seg in re.split(r"[；;。]", note or ""):
+        m = re.search(r"([A-Za-z][A-Za-z\-' ]{1,40}?)\s*(?:→|=>|=)", seg)
         if m:
             for w in re.findall(r"[A-Za-z][A-Za-z\-']*", m.group(1)):
                 b = to_bank(w, bank)
-                if b and b not in out:
-                    out.append(b)
-        if len(out) >= 3:
-            break
-    # 补：英文原句里出现的内容词（限高频、非停用）
-    if len(out) < 2:
-        for w in re.findall(r"[A-Za-z][A-Za-z\-']+", en):
-            b = to_bank(w, bank)
-            if b and b not in out:
-                out.append(b)
-            if len(out) >= 2:
-                break
+                if b and b in in_sentence and b not in named:
+                    named.append(b)
+    out = named + [w for w in in_sentence if w not in named]
     return out[:3]
 
 

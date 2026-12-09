@@ -830,3 +830,6 @@ p { margin: 0; }
 }
 .answer-dock #fb { max-height: 26vh; overflow-y: auto; }
 .answer-dock .opt-bank { margin-top: 8px; }
+
+/* 难句精讲：英文原句与讲解同源展示 */
+.sn-item .sn-en { font-family: var(--latin); font-size: 12.5px; line-height: 1.65; color: var(--ink); margin-bottom: 5px; }

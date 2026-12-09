@@ -717,6 +717,7 @@
       var sh = "<b>难句精讲 · 来自课件</b>", sj;
       for (sj = 0; sj < snList.length; sj++) {
         if (snList[sj].loc) sh += "<br><span style='color:var(--faint);font-size:11px'>" + esc(snList[sj].loc) + "</span>";
+        if (snList[sj].en) sh += "<br><span style='font-family:var(--latin);font-size:12px'>" + esc(snList[sj].en) + "</span>";
         if (snList[sj].zh) sh += "<br><span style='color:var(--muted)'>" + esc(snList[sj].zh) + "</span>";
         if (snList[sj].note) sh += "<br>" + esc(snList[sj].note);
       }
