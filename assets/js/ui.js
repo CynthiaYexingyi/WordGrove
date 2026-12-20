@@ -342,16 +342,28 @@
     return `<div class="word-sec"><div class="ws-label">讲义讲解 · 来自课件</div>${items}</div>`;
   };
 
-  // 课件难句精讲（data/sent_notes.js）：挂在词卡例句区的逐句翻译 + 难点拆解
-  ui.sentNotesFor = function (w) {
-    const all = window.CILIN_SENT_NOTES || [];
-    const key = ((w && w.w) || "").toLowerCase();
-    return all.filter(function (n) {
-      return (n.words || []).some(function (x) { return String(x).toLowerCase() === key; });
-    });
+  // 难句精讲必须跟在「它自己的英文原句」对应的例句下面，不能按单词乱挂：
+  // 同一个词在多句里出现，按单词挂会把难句显示到毫不相干的例句下方。
+  // 归一化：统一智能引号、去省略号与标点、转小写；短句不做前缀匹配以免误命中。
+  ui.normSentence = function (s) {
+    return String(s || "")
+      .replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+      .replace(/\.{2,}|…/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   };
-  ui.sentNotesHTML = function (w) {
-    const list = ui.sentNotesFor(w);
+  ui.sentMatches = function (a, b) {
+    const x = ui.normSentence(a), y = ui.normSentence(b);
+    if (!x || !y) return false;
+    if (x === y) return true;
+    if (Math.min(x.length, y.length) < 20) return false;
+    return x.indexOf(y) === 0 || y.indexOf(x) === 0;
+  };
+  // 只取英文原句与所给例句匹配的难句；不再按 w.words 挂载。
+  ui.sentNotesFor = function (w, sentence) {
+    const all = window.CILIN_SENT_NOTES || [];
+    return all.filter(function (n) { return ui.sentMatches(n.en, sentence); });
+  };
+  ui.sentNotesHTML = function (w, sentence) {
+    const list = ui.sentNotesFor(w, sentence);
     if (!list.length) return "";
     const items = list.slice(0, 2).map(function (n) {
       return `<div class="sn-item">

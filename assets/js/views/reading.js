@@ -72,7 +72,7 @@
           const at2 = paragraph.indexOf(s, c2);
           if (at2 < 0) continue;
           c2 = at2 + s.length;
-          if (pos >= at2 && pos <= at2 + s.length + 2) { byPos = s; break; }
+          if (pos >= at2 && pos < at2 + s.length) { byPos = s; break; }
         }
       }
       if (byPos) return byPos;
@@ -101,13 +101,17 @@
     const root = document.getElementById("app");
     const toks = root ? studyableTokens(root) : [];
     const keys = toks.map(function (b) { return b.getAttribute("data-rdw"); });
-    // 当前词可能因「太简单」被移出序列：用 key 在当前序列里重新定位，避免跳错
-    const curIdx = keys.indexOf(nav.list[nav.idx]);
-    let ni = curIdx >= 0 ? curIdx + 1 : -1;
-    if (ni < 0) {
-      let k = nav.idx + 1;
-      while (k < nav.list.length && keys.indexOf(nav.list[k]) < 0) k++;
-      ni = keys.indexOf(nav.list[k]);
+    // 当前词的位置就是 nav.idx（打开词卡时按 DOM 元素引用算出的准确索引）。
+    // 绝不能用 keys.indexOf(词文本) 定位——重复出现的词会跳回第一次出现处，导致反复下滑。
+    let ni = nav.idx + 1;
+    if (keys.length !== nav.list.length) {
+      // 序列在此期间变化（个别词被标「太简单」移出）：从当前位置往后对齐，不从头 indexOf。
+      const want = nav.list[nav.idx + 1];
+      ni = -1;
+      for (let k = Math.max(0, nav.idx); k < keys.length; k++) {
+        if (keys[k] === want) { ni = k; break; }
+      }
+      if (ni < 0) ni = Math.min(nav.idx + 1, keys.length - 1);
     }
     if (ni < 0 || ni >= keys.length) return;
     const w = CILIN.wordMap[keys[ni]];

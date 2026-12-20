@@ -17,10 +17,10 @@ CET6_PDF = os.path.join(WORKSPACE, "四六级", "大学英语六级词汇完整�
 HF_PDF = os.path.join(WORKSPACE, "四六级", "词汇资料", "四六级翻译必背200个高频词.pdf")
 HF_FALLBACK = os.path.join(BUILD, "hf200.json")
 
-POS_RE = re.compile(r"(?:(?<=^)|(?<=\s))(n|vt|vi|v|adj|adv|ad|prep|conj|pron|num|art|int|aux|abbr)\s*\.", re.I)
+POS_RE = re.compile(r"(?:(?<=^)|(?<=\s))(n|vt|vi|v|adj|adv|ad|prep|conj|pron|num|art|int|aux|abbr|a)\s*\.", re.I)
 POS_MAP = {"n": "n.", "vt": "vt.", "vi": "vi.", "v": "v.", "adj": "adj.", "adv": "adv.", "ad": "adv.",
            "prep": "prep.", "conj": "conj.", "pron": "pron.", "num": "num.", "art": "art.",
-           "int": "int.", "aux": "aux.", "abbr": "abbr."}
+           "int": "int.", "aux": "aux.", "abbr": "abbr.", "a": "adj."}
 
 IRREGULAR = {
     "be": ["is", "are", "was", "were", "been", "being", "am"],

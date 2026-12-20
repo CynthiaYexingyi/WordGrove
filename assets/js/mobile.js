@@ -700,28 +700,41 @@
     txt("mShWord", esc(w.w));
     txt("mShIpa", w.p ? "/ " + esc(w.p) + " /" : "");
     txt("mShDef", esc(w.z || "（暂无释义）") + (w.edited ? " <span style='color:var(--muted);font-size:11px'>· 我的版本</span>" : ""));
+    // 课件难句精讲：只跟在「它自己的英文原句」对应的例句下方（按原句匹配，不再按单词乱挂）
+    var snAll = window.CILIN_SENT_NOTES || [];
+    function snMatch(a, b) {
+      var x = normSent(a), y = normSent(b);
+      if (!x || !y) return false;
+      if (x === y) return true;
+      if (Math.min(x.length, y.length) < 20) return false;
+      return x.indexOf(y) === 0 || y.indexOf(x) === 0;
+    }
+    function snHTML(list) {
+      var sh = "", sj, sn;
+      for (sj = 0; sj < list.length; sj++) {
+        sn = list[sj];
+        if (sn.loc) sh += "<br><span style='color:var(--faint);font-size:11px'>" + esc(sn.loc) + "</span>";
+        if (sn.en) sh += "<br><span style='font-family:var(--latin);font-size:12px'>" + esc(sn.en) + "</span>";
+        if (sn.zh) sh += "<br><span style='color:var(--muted)'>" + esc(sn.zh) + "</span>";
+        if (sn.note) sh += "<br>" + esc(sn.note);
+      }
+      return sh;
+    }
+    var exSent = w.e || "";
+    var exNotes = [], ctxNotes = [], sn, si;
+    for (si = 0; si < snAll.length; si++) {
+      sn = snAll[si];
+      if (exSent && snMatch(sn.en, exSent)) { if (exNotes.length < 2) exNotes.push(sn); }
+      else if (ctxEn && snMatch(sn.en, ctxEn)) { if (ctxNotes.length < 2) ctxNotes.push(sn); }
+    }
     if (w.e) {
-      txt("mShEx", esc(w.e) + (w.x ? "<br><span style='color:var(--muted)'>" + esc(w.x) + "</span>" : ""));
+      txt("mShEx", esc(w.e) + (w.x ? "<br><span style='color:var(--muted)'>" + esc(w.x) + "</span>" : "") +
+        (exNotes.length ? "<br><b>难句精讲 · 来自课件</b>" + snHTML(exNotes) : ""));
       $("mShEx").hidden = false;
     } else $("mShEx").hidden = true;
-    // 课件难句精讲：挂在例句下方
-    var snAll = window.CILIN_SENT_NOTES || [], sKey = (w.w || "").toLowerCase(), snList = [];
-    for (var si = 0; si < snAll.length; si++) {
-      var sn = snAll[si], sw = sn.words || [], sk;
-      for (sk = 0; sk < sw.length; sk++) {
-        if (String(sw[sk]).toLowerCase() === sKey) { snList.push(sn); break; }
-      }
-      if (snList.length >= 2) break;
-    }
-    if (snList.length) {
-      var sh = "<b>难句精讲 · 来自课件</b>", sj;
-      for (sj = 0; sj < snList.length; sj++) {
-        if (snList[sj].loc) sh += "<br><span style='color:var(--faint);font-size:11px'>" + esc(snList[sj].loc) + "</span>";
-        if (snList[sj].en) sh += "<br><span style='font-family:var(--latin);font-size:12px'>" + esc(snList[sj].en) + "</span>";
-        if (snList[sj].zh) sh += "<br><span style='color:var(--muted)'>" + esc(snList[sj].zh) + "</span>";
-        if (snList[sj].note) sh += "<br>" + esc(snList[sj].note);
-      }
-      txt("mShSentNotes", sh); $("mShSentNotes").hidden = false;
+    if (exNotes.length) { txt("mShSentNotes", ""); $("mShSentNotes").hidden = true; }
+    else if (ctxNotes.length) {
+      txt("mShSentNotes", "<b>难句精讲 · 来自课件</b>" + snHTML(ctxNotes)); $("mShSentNotes").hidden = false;
     } else $("mShSentNotes").hidden = true;
     var cls = (w.k && w.k.length) ? esc(w.k.join("　·　")) : "";
     if (cls) { txt("mShColloc", "<b>搭配</b><br>" + cls); $("mShColloc").hidden = false; }
@@ -730,7 +743,8 @@
     else $("mShSrc").hidden = true;
     if (ctxEn) {
       txt("mShCtx", "<b>在文中</b><br>" + esc(ctxEn) +
-        (ctxZh ? "<br><span style='color:var(--muted)'>" + esc(ctxZh) + "</span>" : ""));
+        (ctxZh ? "<br><span style='color:var(--muted)'>" + esc(ctxZh) + "</span>" : "") +
+        (ctxNotes.length && !exNotes.length ? "<br><b>难句精讲 · 来自课件</b>" + snHTML(ctxNotes) : ""));
       $("mShCtx").hidden = false;
     } else $("mShCtx").hidden = true;
     // 课件讲义讲解（data/vocab_notes.js）

@@ -120,23 +120,25 @@
         <div class="ws-label">同义</div>
         <div class="syn-list">${w.syn.map(function (x) { return `<span class="syn-chip">${ui.esc(x)}</span>`; }).join("")}</div>
       </div>` : "";
-    const context = opts.context && (!w.ex || opts.context !== w.ex.en)
+    // 难句精讲只跟在「它自己的英文原句」对应的例句下面：按原句匹配，不再按单词乱挂。
+    const ctxSent = opts.context && (!w.ex || opts.context !== w.ex.en) ? opts.context : "";
+    const exSent = w.ex && w.ex.en ? w.ex.en : "";
+    const context = ctxSent
       ? `<div class="word-sec"><div class="ws-label">在文中</div>
-          <div class="ws-en" style="font-size:14px">${ui.esc(opts.context)}</div>
+          <div class="ws-en" style="font-size:14px">${ui.esc(ctxSent)}</div>
           ${contextZh ? `<div class="ws-zh">${ui.esc(contextZh)}</div>` : ""}
           <div class="ws-src">${ui.icon("book", 12)} ${ui.esc(opts.sourceLabel || "")}
-            <button class="audio-btn" data-speak="${ui.attr(opts.context)}" aria-label="朗读此句">${ui.icon("speaker", 13)}</button>
+            <button class="audio-btn" data-speak="${ui.attr(ctxSent)}" aria-label="朗读此句">${ui.icon("speaker", 13)}</button>
           </div>
-        </div>` : "";
-    const ex = w.ex ? `<div class="word-sec">
+        </div>${ui.sentNotesHTML(w, ctxSent)}` : "";
+    const ex = exSent ? `<div class="word-sec">
         <div class="ws-label">课文例句</div>
-        <div class="ws-en">${ui.esc(w.ex.en)}</div>
+        <div class="ws-en">${ui.esc(exSent)}</div>
         ${w.exZh ? `<div class="ws-zh">${ui.esc(w.exZh)}</div>` : ""}
         <div class="ws-src">${ui.icon("book", 12)} ${ui.esc(w.ex.src)}
-          <button class="audio-btn" data-speak="${ui.attr(w.ex.en)}" aria-label="朗读例句">${ui.icon("speaker", 14)}</button>
+          <button class="audio-btn" data-speak="${ui.attr(exSent)}" aria-label="朗读例句">${ui.icon("speaker", 14)}</button>
         </div>
-      </div>` : `<div class="word-sec"><div class="ws-label">例句</div><div class="ws-zh">词库中暂未匹配到课文例句，可在训练里通过语境遇见它。</div></div>`;
-    const exNote = ui.sentNotesHTML(w);
+      </div>${ui.sentNotesHTML(w, exSent)}` : `<div class="word-sec"><div class="ws-label">例句</div><div class="ws-zh">词库中暂未匹配到课文例句，可在训练里通过语境遇见它。</div></div>`;
     const colloc = w.colloc && w.colloc.length ? `<div class="word-sec"><div class="ws-label">搭配</div>
       <div class="colloc-list">${w.colloc.map(function (c) { return `<div>${ui.esc(c)}</div>`; }).join("")}</div></div>` : "";
     ui.openSheet(`<div class="sheet-head">
@@ -159,7 +161,6 @@
         ${context}
         ${enDef}
         ${ex}
-        ${exNote}
         ${ui.senseExHTML(w)}
         ${ui.ownExHTML(w)}
         ${syn}
