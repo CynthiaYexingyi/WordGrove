@@ -97,7 +97,7 @@
       const ov = document.getElementById("overlay");
       ov.classList.add("overlay-session"); ui.activateOverlay();
       ov.innerHTML = `<div class="sheet">${shell(title, body)}</div>`;
-      h = bindClose(function () { stopKeys(); CILIN.refreshChrome(); CILIN.reRender(); });
+      h = bindClose(function () { stopKeys(); CILIN.refreshChrome(); CILIN.reRenderKeepScroll(); });
       h.setProgress(Math.round((idx / queue.length) * 100), (idx + 1) + " / " + queue.length);
       const fc = ov.querySelector("#fc");
       const revealBtn = ov.querySelector("[data-reveal]");
@@ -226,7 +226,7 @@
       const ov = document.getElementById("overlay");
       ov.classList.add("overlay-session"); ui.activateOverlay();
       ov.innerHTML = `<div class="sheet">${shell(title, body)}</div>`;
-      const h = bindClose(function () { CILIN.refreshChrome(); CILIN.reRender(); });
+      const h = bindClose(function () { CILIN.refreshChrome(); CILIN.reRenderKeepScroll(); });
       h.setProgress(Math.round((idx / qs.length) * 100), (idx + 1) + " / " + qs.length);
       if (q.kind === "spell") {
         const input = ov.querySelector("#spellInput");

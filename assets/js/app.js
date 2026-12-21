@@ -261,6 +261,12 @@
   };
 
   CILIN.reRender = render;
+  /* 关闭弹窗后重渲染但保留当前滚动位置（训练页等） */
+  CILIN.reRenderKeepScroll = function () {
+    const y = window.pageYOffset || document.documentElement.scrollTop || window.scrollY || 0;
+    render();
+    window.setTimeout(function () { window.scrollTo(0, y); }, 200);
+  };
 
   function scanTextWords() {
     const re = /[A-Za-z][A-Za-z'’\-]*/g;

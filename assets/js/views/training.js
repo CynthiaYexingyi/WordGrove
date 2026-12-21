@@ -5,6 +5,26 @@
   const store = function () { return CILIN.store; };
   const Q = function (k) { return (CILIN.questions && CILIN.questions[k]) || []; };
 
+  /* 最近一次训练，供结算页「下一题」直接续做 */
+  let lastTrain = null;
+  function armNext(kind, set) { lastTrain = { kind: kind, set: set }; }
+  function stayOnPage() { ui.closeSheet(); CILIN.refreshChrome(); CILIN.reRenderKeepScroll(); }
+  function runNext() {
+    const t = lastTrain;
+    ui.closeSheet();
+    window.setTimeout(function () {
+      if (!t) { stayOnPage(); return; }
+      const list = Q(t.kind);
+      let set = t.set;
+      if (list && list.length) {
+        let i = -1;
+        for (let k = 0; k < list.length; k++) { if (list[k] === set) { i = k; break; } }
+        set = list[(i + 1) % list.length];
+      }
+      launch(t.kind, set);
+    }, 200);
+  }
+
   function sessionShell(title, body, options) {
     options = options || {};
     const ov = document.getElementById("overlay");
@@ -18,7 +38,7 @@
       </div>
       <div class="session-body">${body}</div>
     </div>`;
-    ov.querySelector("[data-close]").onclick = function () { ui.closeSheet(); CILIN.refreshChrome(); CILIN.reRender(); };
+    ov.querySelector("[data-close]").onclick = stayOnPage;
     return ov;
   }
 
@@ -37,22 +57,21 @@
       </div>` : ""}
       ${opts.note ? `<p class="small muted mt16">${ui.esc(opts.note)}</p>` : ""}
       <div class="mt24" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="btn btn-primary" data-back>回到训练</button>
+        ${lastTrain ? `<button class="btn btn-primary" data-next>下一题</button>` : ""}
+        <button class="btn ${lastTrain ? "btn-line" : "btn-primary"}" data-back>回到训练</button>
         ${opts.reviewHtml ? `<button class="btn btn-line" data-review>回看作答</button>` : ""}
       </div>
     </div></div>`;
-    ov.querySelector("[data-back]").onclick = function () {
-      ui.closeSheet();
-      CILIN.refreshChrome();
-      CILIN.reRender();
-    };
+    ov.querySelector("[data-back]").onclick = stayOnPage;
+    const nx = ov.querySelector("[data-next]");
+    if (nx) nx.onclick = runNext;
     const rev = ov.querySelector("[data-review]");
     if (rev) rev.onclick = function () {
       ov.innerHTML = opts.reviewHtml;
       const b = ov.querySelector("[data-submit]");
       if (b) { b.disabled = true; b.textContent = "已完成"; }
       const c = ov.querySelector("[data-close]");
-      if (c) c.onclick = function () { ui.closeSheet(); CILIN.refreshChrome(); CILIN.reRender(); };
+      if (c) c.onclick = stayOnPage;
     };
   }
 
@@ -92,7 +111,7 @@
       title: "词汇速测" + (mode !== "mixed" ? " · " + (VOCAB_MODES.find(function (m) { return m.id === mode; }) || {}).name : ""),
       kind: "vocab",
       kindLabel: "词汇速测",
-      onDone: function () { CILIN.refreshChrome(); CILIN.reRender(); }
+      onDone: function () { CILIN.refreshChrome(); CILIN.reRenderKeepScroll(); }
     });
   }
 
@@ -855,6 +874,7 @@
     });
   }
   function launch(kind, set) {
+    armNext(kind, set);
     if (kind === "reading") startReading(set);
     else if (kind === "cloze") startCloze(set);
     else if (kind === "matching") startMatching(set);
@@ -950,11 +970,11 @@
       c.onclick = function () {
         const kind = c.getAttribute("data-train");
         if (kind === "vocab") { vocabChooser(); return; }
-        if (kind === "cloze3") { startCloze3(); return; }
-        if (kind === "synonym_u14") { startSynonym(); return; }
-        if (kind === "review_mcq") { startReviewMCQ(); return; }
-        if (kind === "review_cloze") { startClozeBank(); return; }
-        if (kind === "review_tf") { startReviewTF(); return; }
+        if (kind === "cloze3") { armNext("cloze3", null); startCloze3(); return; }
+        if (kind === "synonym_u14") { armNext("synonym_u14", null); startSynonym(); return; }
+        if (kind === "review_mcq") { armNext("review_mcq", null); startReviewMCQ(); return; }
+        if (kind === "review_cloze") { armNext("review_cloze", null); startClozeBank(); return; }
+        if (kind === "review_tf") { armNext("review_tf", null); startReviewTF(); return; }
         chooseSet(kind, { cloze: "选词填空", reading: "仔细阅读", matching: "长篇匹配", translation: "汉译英", writing: "写作", listening: "听力微练", match15: "15 词匹配", synonym_u14: "同义替换", review_mcq: "复习选择题", review_cloze: "复习填空", review_tf: "复习判断", translation_u14a: "汉译英 · U1–U4", paraphrase_u14a: "Paraphrase", textbook: "课本原题", translation_u17: "汉译英 · U1–U7", translation_hard: "进阶汉译英 · 50", paragraph_drill: "段落写作工坊" }[kind], kind.toUpperCase());
       };
     });
